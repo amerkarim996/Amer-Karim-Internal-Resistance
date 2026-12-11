@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Internal Resistance</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.note{background:#f0f7fb;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Internal Resistance</h1>
+  <p>القوة الدافعة والمقاومة الداخلية، وجهد الطرفين، وفين بيروح القدرة</p>
+</header>
+<main>
+<section>
+  <h2>1) الدائرة كلها</h2>
+  <div class="grid">
+    <div><label for="e">القوة الدافعة (V)</label><input id="e" value="12"></div>
+    <div><label for="R">المقاومة الخارجية (Ω)</label><input id="R" value="5"></div>
+    <div><label for="r">المقاومة الداخلية (Ω)</label><input id="r" value="1"></div>
+  </div>
+  <p class="hint">I = emf ÷ (R + r)، وجهد الطرفين V = emf − I r.</p>
+  <p style="margin-top:12px"><button onclick="runCircuit()">احسب</button></p>
+  <div id="cout"></div>
+</section>
+
+<section>
+  <h2>2) المقاومة الداخلية من قراءتين</h2>
+  <div class="grid">
+    <div><label for="v1">الجهد الأول (V)</label><input id="v1" value="1.9"></div>
+    <div><label for="i1">التيار الأول (A)</label><input id="i1" value="0.1"></div>
+    <div><label for="v2">الجهد الثاني (V)</label><input id="v2" value="1.8"></div>
+    <div><label for="i2">التيار الثاني (A)</label><input id="i2" value="0.2"></div>
+  </div>
+  <p class="hint">من ميل الخط: r = (V₁ − V₂) ÷ (I₂ − I₁)، و emf = V₁ + I₁ r.</p>
+  <p style="margin-top:12px"><button onclick="runReadings()">احسب</button></p>
+  <div id="rout"></div>
+</section>
+
+<section>
+  <h2>3) أقصى قدرة على المقاومة الخارجية</h2>
+  <div class="grid">
+    <div><label for="e2">القوة الدافعة (V)</label><input id="e2" value="12"></div>
+    <div><label for="r2">المقاومة الداخلية (Ω)</label><input id="r2" value="1"></div>
+  </div>
+  <p class="hint">أقصى قدرة بتحصل لما R = r، وقيمتها emf² ÷ (4r).</p>
+  <p style="margin-top:12px"><button onclick="runMax()">احسب</button></p>
+  <div id="mout"></div>
+</section>
+<footer>Amer Karim · القوة الدافعة والمقاومة الداخلية · الوحدات فولت وأمبير وأوم ووات</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function show(id, rows) { document.getElementById(id).innerHTML = '<table>' + rows.join('') + '</table>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x, d) { return Number(x).toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 4 : d }); }
+function v(id) { return document.getElementById(id).value; }
+
+function runCircuit() {
+  try {
+    var c = InternalResistance.circuit(v('e'), v('R'), v('r'));
+    show('cout', [
+      row('شدة التيار (A)', num(c.current)),
+      row('جهد الطرفين (V)', num(c.terminalVoltage)),
+      row('القدرة على المقاومة الخارجية (W)', num(c.externalPower)),
+      row('القدرة المفقودة جوه المصدر (W)', num(c.internalPower)),
+      row('القدرة الكلية (W)', num(c.totalPower)),
+      row('الكفاءة (%)', num(c.efficiency, 2))
+    ]);
+  } catch (e) { fail('cout', e); }
+}
+
+function runReadings() {
+  try {
+    var r = InternalResistance.fromTwoReadings(v('v1'), v('i1'), v('v2'), v('i2'));
+    show('rout', [
+      row('المقاومة الداخلية (Ω)', num(r.internalResistance)),
+      row('القوة الدافعة (V)', num(r.emf))
+    ]);
+  } catch (e) { fail('rout', e); }
+}
+
+function runMax() {
+  try {
+    var m = InternalResistance.maxPower(v('e2'), v('r2'));
+    show('mout', [
+      row('المقاومة الخارجية اللي بتدي أقصى قدرة (Ω)', num(m.externalResistance)),
+      row('أقصى قدرة (W)', num(m.power))
+    ]);
+  } catch (e) { fail('mout', e); }
+}
+</script>
+</html>

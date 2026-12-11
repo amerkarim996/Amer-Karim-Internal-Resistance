@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-internal-resistance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Internal resistance by Amer Karim: emf, the current a cell drives, terminal voltage, where the power goes, and the internal resistance from two readings",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
